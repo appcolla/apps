@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Esbart Arrels</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F1E8D2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Esbart Arrels">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/favicon.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#F1E8D2;overflow:hidden}
+  body{padding-top:env(safe-area-inset-top);box-sizing:border-box}
+  iframe{display:block;border:0;width:100%;height:100%}
+  #espera[hidden]{display:none}
+  #espera{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    color:#2A2D2A;font:600 16px/1.4 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;transition:opacity .4s;background:#F1E8D2}
+  #espera img{width:112px;height:112px;border-radius:50%}
+  #espera.fora{opacity:0;pointer-events:none}
+  #espera button{font:inherit;padding:12px 22px;border-radius:999px;border:0;background:#000080;color:#fff}
+</style>
+</head>
+<body>
+<!--
+  App de Esbart Arrels de Lleida, instal·lable al mòbil.
+  L'app de veritat continua sent la de Google (Apps Script): aquesta pàgina només hi posa el logo i el nom
+  perquè es pugui instal·lar com una app. Si algun dia canvia l'enllaç de l'app, canvia'l aquí sota (APP).
+-->
+<iframe id="app" title="Esbart Arrels" allow="clipboard-write; web-share; fullscreen"></iframe>
+<div id="espera" hidden><img src="icones/icona-192.png" alt=""><span id="msg"></span></div>
+<script>
+var APP = "https://script.google.com/macros/s/AKfycbz-BM7QJp4AcFBu08BYCBP1KLRmEIFITuP9Dl4C_RzeLii0AA8lG4rU2sUrcTfEB-dgPQ/exec";
+var ifr = document.getElementById("app"), espera = document.getElementById("espera");
+// Els enllaços de WhatsApp (?ev=…) també funcionen des d'aquí
+// Sense pantalla pròpia: de seguida surt la de l'app (els ninots), amb el mateix color de fons
+ifr.src = APP + location.search;
+if (!navigator.onLine) {
+  espera.hidden = false;
+  document.getElementById("msg").textContent = "No hi ha connexió. Torna-ho a provar quan en tinguis.";
+  var b = document.createElement("button"); b.textContent = "Torna-ho a provar"; b.onclick = function () { location.reload(); };
+  espera.appendChild(b);
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+</script>
+</body>
+</html>
