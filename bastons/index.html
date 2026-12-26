@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Colla Bastonera</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Colla Bastonera">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/favicon.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#111214;overflow:hidden}
+  body{padding-top:env(safe-area-inset-top);box-sizing:border-box}
+  iframe{display:block;border:0;width:100%;height:100%}
+  #espera{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    color:#e7e7e7;font:600 16px/1.4 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;transition:opacity .4s;background:#111214}
+  #espera img{width:112px;height:112px;border-radius:50%}
+  #espera.fora{opacity:0;pointer-events:none}
+  #espera button{font:inherit;padding:12px 22px;border-radius:999px;border:0;background:#D7141A;color:#fff}
+</style>
+</head>
+<body>
+<!--
+  App de Colla Bastonera del Pla de l'Aigua, instal·lable al mòbil.
+  L'app de veritat continua sent la de Google (Apps Script): aquesta pàgina només hi posa el logo i el nom
+  perquè es pugui instal·lar com una app. Si algun dia canvia l'enllaç de l'app, canvia'l aquí sota (APP).
+-->
+<iframe id="app" title="Colla Bastonera" allow="clipboard-write; web-share; fullscreen"></iframe>
+<div id="espera"><img src="icones/icona-192.png" alt=""><span id="msg">Obrint l'app…</span></div>
+<script>
+var APP = "https://script.google.com/macros/s/AKfycbwY7nPbt8hul8AWG5K_lrOhnNQ6c3CQ86KVX0juHNWjGPV5Y0PvBF0YKjEkZ-HttsrGUw/exec";
+var ifr = document.getElementById("app"), espera = document.getElementById("espera");
+// Els enllaços de WhatsApp (?ev=…) també funcionen des d'aquí
+ifr.src = APP + location.search;
+ifr.addEventListener("load", function () { setTimeout(function () { espera.classList.add("fora"); }, 300); });
+if (!navigator.onLine) {
+  document.getElementById("msg").textContent = "No hi ha connexió. Torna-ho a provar quan en tinguis.";
+  var b = document.createElement("button"); b.textContent = "Torna-ho a provar"; b.onclick = function () { location.reload(); };
+  espera.appendChild(b);
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+</script>
+</body>
+</html>
