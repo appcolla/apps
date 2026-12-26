@@ -16,6 +16,7 @@
   html,body{margin:0;height:100%;background:#111214;overflow:hidden}
   body{padding-top:env(safe-area-inset-top);box-sizing:border-box}
   iframe{display:block;border:0;width:100%;height:100%}
+  #espera[hidden]{display:none}
   #espera{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
     color:#e7e7e7;font:600 16px/1.4 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;transition:opacity .4s;background:#111214}
   #espera img{width:112px;height:112px;border-radius:50%}
@@ -30,14 +31,15 @@
   perquè es pugui instal·lar com una app. Si algun dia canvia l'enllaç de l'app, canvia'l aquí sota (APP).
 -->
 <iframe id="app" title="Colla Bastonera" allow="clipboard-write; web-share; fullscreen"></iframe>
-<div id="espera"><img src="icones/icona-192.png" alt=""><span id="msg">Obrint l'app…</span></div>
+<div id="espera" hidden><img src="icones/icona-192.png" alt=""><span id="msg"></span></div>
 <script>
 var APP = "https://script.google.com/macros/s/AKfycbwY7nPbt8hul8AWG5K_lrOhnNQ6c3CQ86KVX0juHNWjGPV5Y0PvBF0YKjEkZ-HttsrGUw/exec";
 var ifr = document.getElementById("app"), espera = document.getElementById("espera");
 // Els enllaços de WhatsApp (?ev=…) també funcionen des d'aquí
+// Sense pantalla pròpia: de seguida surt la de l'app (els ninots), amb el mateix color de fons
 ifr.src = APP + location.search;
-ifr.addEventListener("load", function () { setTimeout(function () { espera.classList.add("fora"); }, 300); });
 if (!navigator.onLine) {
+  espera.hidden = false;
   document.getElementById("msg").textContent = "No hi ha connexió. Torna-ho a provar quan en tinguis.";
   var b = document.createElement("button"); b.textContent = "Torna-ho a provar"; b.onclick = function () { location.reload(); };
   espera.appendChild(b);
