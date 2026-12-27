@@ -9,6 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Esbart Arrels">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="Esbart Arrels">
+<meta property="og:description" content="L'app de Esbart Arrels de Lleida: actuacions, assajos i notícies.">
+<meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="../avisos-config.js"></script>
 <link rel="icon" href="icones/favicon.png">
@@ -62,7 +65,11 @@ var reg = "serviceWorker" in navigator ? navigator.serviceWorker.register("sw.js
 var appWin = null, PAGINA = location.href.split(/[?#]/)[0];
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 var INSTAL = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-function diu(m) { m.app = "embolcall"; m.pagina = PAGINA; if (appWin) appWin.postMessage(m, "*"); }
+// Un identificador d'aquest mòbil (per no comptar-lo dues vegades) i qui ets (per si l'app de dins ho oblida)
+var DISP = localStorage.getItem("dispositiu");
+if (!DISP) { DISP = "d" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem("dispositiu", DISP); }
+function joDesat() { try { return JSON.parse(localStorage.getItem("jo") || "null"); } catch (e) { return null; } }
+function diu(m) { m.app = "embolcall"; m.pagina = PAGINA; m.disp = DISP; var j = joDesat(); if (j && j.id) m.jo = j; if (appWin) appWin.postMessage(m, "*"); }
 function configurat() { return window.FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !/ENGANXA/.test(FIREBASE_CONFIG.apiKey) && window.VAPID_KEY; }
 function estat() {
   if (IOS && !INSTAL) return "ios";
@@ -109,6 +116,7 @@ window.addEventListener("message", function (ev) {
   if (d.app !== "colla") return;
   appWin = ev.source;
   if (d.tipus === "hola") enviaEstat();
+  else if (d.tipus === "jo") { if (d.id) localStorage.setItem("jo", JSON.stringify({ id: d.id, t: d.t || "" })); else localStorage.removeItem("jo"); }
   else if (d.tipus === "activa") {
     var e = estat();
     if (e === "pendent" && Notification.permission === "granted") { localStorage.removeItem("avisosNo"); token().then(function (t) { diu({ tipus: "token", token: t }); }); }
